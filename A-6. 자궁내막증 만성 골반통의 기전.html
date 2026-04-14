@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>자궁내막증 만성 통증 병태생리 대시보드</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Warm Stone Neutrals with Rose and Indigo Accents -->
+    <!-- Application Structure Plan: A single-page application divided into logical tabs (Overview, Core Mechanisms, Sensitization Chart, Clinical Implications) to break down complex medical pathophysiology into digestible segments. Users can explore mechanisms interactively to understand the progression from local inflammation to central nervous system changes. -->
+    <!-- Visualization & Content Choices: Used interactive HTML/CSS flex/grid layouts for the mechanism explorer (Goal: Organize & Inform). Used Chart.js line chart to visualize the abstract concept of decreasing pain thresholds over time due to sensitization (Goal: Change/Trend). Used CSS-styled nodes for cross-sensitization mapping (Goal: Relationships). NO SVG/Mermaid used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            background-color: #fafaf9;
+            color: #292524;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            overflow-x: hidden;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 250px;
+            }
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .nav-btn.active {
+            border-bottom: 3px solid #e11d48;
+            color: #e11d48;
+            font-weight: 700;
+        }
+        .mech-btn {
+            transition: all 0.2s ease;
+        }
+        .mech-btn.active {
+            background-color: #ffe4e6;
+            border-left: 4px solid #e11d48;
+            transform: translateX(4px);
+        }
+        .pulse-node {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-stone-800 antialiased selection:bg-rose-200 selection:text-rose-900">
+
+    <header class="bg-white border-b border-stone-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col gap-2">
+                <span class="inline-block px-3 py-1 bg-rose-100 text-rose-800 text-xs font-bold rounded-full w-max tracking-wide">Pathophysiology Report</span>
+                <h1 class="text-2xl md:text-3xl font-extrabold text-stone-900 tracking-tight">자궁내막증 만성 골반통의 최신 기전</h1>
+                <p class="text-sm text-stone-500">단순 출혈 압박을 넘어선 신경병증성 관점의 통합적 이해</p>
+            </div>
+            
+            <nav class="flex overflow-x-auto mt-6 space-x-6 border-b border-stone-100 no-scrollbar" id="main-nav">
+                <button data-target="sec-overview" class="nav-btn active pb-3 text-sm font-medium text-stone-500 hover:text-stone-800 whitespace-nowrap transition-colors">질환 개요</button>
+                <button data-target="sec-mechanisms" class="nav-btn pb-3 text-sm font-medium text-stone-500 hover:text-stone-800 whitespace-nowrap transition-colors">4대 핵심 기전</button>
+                <button data-target="sec-sensitization" class="nav-btn pb-3 text-sm font-medium text-stone-500 hover:text-stone-800 whitespace-nowrap transition-colors">감작성 통증 모델</button>
+                <button data-target="sec-clinical" class="nav-btn pb-3 text-sm font-medium text-stone-500 hover:text-stone-800 whitespace-nowrap transition-colors">임상적 의의</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+        <section id="sec-overview" class="tab-content active">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-stone-900 mb-4">만성 골반통(CPP)에 대한 새로운 패러다임</h2>
+                <p class="text-lg text-stone-600 leading-relaxed bg-white p-6 rounded-2xl shadow-sm border border-stone-100 mb-6">
+                    이 대시보드는 자궁내막증(Endometriosis)과 관련된 통증이 단순한 주기적 염증이나 해부학적 유착에 의한 것만이 아님을 설명합니다. 최신 문헌들은 자궁내막증 통증을 <strong>염증, 신경혈관신생, 그리고 중추/말초 신경계의 감작(Sensitization)이 결합된 복합 신경병증성 질환</strong>으로 재정의하고 있습니다. 아래 지표와 탭을 통해 통증이 만성화되는 과정을 탐색해 보십시오.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-stone-100 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="text-sm text-stone-500 font-bold mb-2 uppercase tracking-wider">주요 염증 매개체</div>
+                        <div class="text-xl font-bold text-rose-600 mb-2">TNF-α, IL-1β, PGE2</div>
+                        <p class="text-sm text-stone-600">대식세포 및 비만세포에서 과다 분비되어 통각 수용체를 직접 자극하는 '염증성 수프' 형성</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-stone-100 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="text-sm text-stone-500 font-bold mb-2 uppercase tracking-wider">핵심 성장 인자</div>
+                        <div class="text-xl font-bold text-indigo-600 mb-2">NGF, BDNF, VEGF</div>
+                        <p class="text-sm text-stone-600">이소성 병변에서 분비되어 신경 섬유와 혈관이 병변 내부로 함께 자라나는 신경혈관신생 유도</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-stone-100 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="text-sm text-stone-500 font-bold mb-2 uppercase tracking-wider">임상적 현상</div>
+                        <div class="text-xl font-bold text-amber-600 mb-2">통각과민 & 이질통</div>
+                        <p class="text-sm text-stone-600">말초 및 중추 감작으로 인해 정상적인 장기 연동 운동조차 극심한 통증(Hyperalgesia/Allodynia)으로 인지</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-mechanisms" class="tab-content">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-stone-900 mb-4">통증 발현의 4대 핵심 기전</h2>
+                <p class="text-stone-600 mb-8">좌측의 각 단계를 클릭하여 병변 형성부터 중추신경계 변화까지 이어지는 일련의 생리적 메커니즘을 상세히 확인하십시오.</p>
+                
+                <div class="flex flex-col lg:flex-row gap-8">
+                    <div class="lg:w-1/3 flex flex-col gap-3" id="mech-buttons">
+                        <button data-mech="1" class="mech-btn active text-left p-5 rounded-xl bg-white border border-stone-200 shadow-sm hover:border-rose-300">
+                            <span class="block text-xs font-bold text-rose-500 mb-1">Phase 1</span>
+                            <span class="block text-lg font-bold text-stone-800">염증성 미세환경</span>
+                        </button>
+                        <button data-mech="2" class="mech-btn text-left p-5 rounded-xl bg-white border border-stone-200 shadow-sm hover:border-indigo-300">
+                            <span class="block text-xs font-bold text-indigo-500 mb-1">Phase 2</span>
+                            <span class="block text-lg font-bold text-stone-800">신경혈관신생</span>
+                        </button>
+                        <button data-mech="3" class="mech-btn text-left p-5 rounded-xl bg-white border border-stone-200 shadow-sm hover:border-amber-300">
+                            <span class="block text-xs font-bold text-amber-500 mb-1">Phase 3</span>
+                            <span class="block text-lg font-bold text-stone-800">말초 감작 (Peripheral)</span>
+                        </button>
+                        <button data-mech="4" class="mech-btn text-left p-5 rounded-xl bg-white border border-stone-200 shadow-sm hover:border-purple-300">
+                            <span class="block text-xs font-bold text-purple-500 mb-1">Phase 4</span>
+                            <span class="block text-lg font-bold text-stone-800">중추 감작 (Central)</span>
+                        </button>
+                    </div>
+
+                    <div class="lg:w-2/3 bg-white p-8 rounded-2xl border border-stone-200 shadow-sm relative overflow-hidden min-h-[400px]">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-rose-50 rounded-bl-full opacity-50 z-0 transition-colors duration-500" id="mech-bg-deco"></div>
+                        
+                        <div class="relative z-10">
+                            <h3 id="mech-title" class="text-2xl font-bold text-rose-700 mb-4 flex items-center gap-2">
+                                <span class="text-3xl">🩸</span> 염증성 미세환경 (Inflammatory Microenvironment)
+                            </h3>
+                            <div id="mech-desc" class="text-stone-600 leading-relaxed space-y-4 text-lg">
+                                <p>역류된 월경혈 및 이소성 내막 조직 주변으로 대식세포(Macrophage)와 비만세포(Mast cell) 등 면역 세포가 대거 모집됩니다.</p>
+                                <p>이들은 지속적으로 <strong>TNF-α, IL-1β, IL-6, 프로스타글란딘(PGE2)</strong>과 같은 염증성 사이토카인을 과다 분비합니다.</p>
+                                <p>이렇게 형성된 '염증성 수프(Inflammatory soup)'는 조직 손상을 유발할 뿐만 아니라, 주변에 존재하는 통각수용체(Nociceptor)를 직접적으로 활성화시켜 1차적인 통증 신호를 발생시킵니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-sensitization" class="tab-content">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-stone-900 mb-4">통증 감작성 변화 모델 (Pain Sensitization Model)</h2>
+                <p class="text-stone-600 mb-6">시간이 지남에 따라 지속적인 염증 및 신경 자극은 통증의 역치(Threshold)를 낮춥니다. 아래 차트는 정상적인 생리 통증과 자궁내막증에 의한 감작된 통증 강도의 차이를 시각화한 모형입니다.</p>
+
+                <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm mb-6">
+                    <div class="flex justify-end gap-2 mb-4">
+                        <button id="toggle-normal" class="px-3 py-1 text-xs font-bold rounded bg-stone-100 text-stone-600 hover:bg-stone-200">정상 역치 토글</button>
+                        <button id="toggle-endo" class="px-3 py-1 text-xs font-bold rounded bg-rose-100 text-rose-700 hover:bg-rose-200">감작 역치 토글</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="sensitizationChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-5 bg-stone-50 rounded-xl border border-stone-200">
+                        <h4 class="font-bold text-stone-800 mb-2">생리적 통증 (정상)</h4>
+                        <p class="text-sm text-stone-600">자극(생리 등)이 있을 때만 통증 역치를 넘어 통증을 느끼며, 자극이 사라지면 기저 상태로 회복됩니다. 기저 통증 강도는 '0'에 가깝습니다.</p>
+                    </div>
+                    <div class="p-5 bg-rose-50 rounded-xl border border-rose-100">
+                        <h4 class="font-bold text-rose-800 mb-2">만성 감작성 통증 (자궁내막증)</h4>
+                        <p class="text-sm text-rose-700">신경 회로의 가소성 변화로 통증 역치 자체가 낮아집니다. 약한 자극(방광 팽창 등)에도 심한 통증을 느끼며(Allodynia), 자극이 없는 기저 상태에서도 만성적인 통증을 호소하게 됩니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-clinical" class="tab-content">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-stone-900 mb-4">교차 감작(Cross-sensitization) 및 임상적 의의</h2>
+                <p class="text-stone-600 mb-8">중추 감작이 발생하면, 같은 척수 분절을 공유하는 인접 장기들 사이에서 통증 신호가 퍼져나가는 현상이 발생합니다. 이는 병변 제거 수술 후에도 환자가 통증을 호소하는 주요 원인이 됩니다.</p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center bg-white p-8 rounded-2xl border border-stone-200 shadow-sm">
+                    
+                    <div class="relative min-h-[300px] flex items-center justify-center p-4">
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <div class="w-full max-w-[250px] h-[250px] border-2 border-dashed border-stone-300 rounded-full"></div>
+                        </div>
+                        
+                        <div class="relative w-full max-w-[300px] h-[300px] flex items-center justify-center" id="organ-network">
+                            <div class="absolute top-4 left-1/2 -translate-x-1/2 flex flex-col items-center group cursor-pointer">
+                                <div class="w-16 h-16 bg-rose-100 border-2 border-rose-500 rounded-full flex items-center justify-center text-2xl z-10 pulse-node shadow-lg group-hover:bg-rose-200 transition-colors">🩸</div>
+                                <span class="mt-2 text-sm font-bold text-rose-800 bg-white px-2 py-1 rounded shadow-sm">자궁내막증 병변</span>
+                            </div>
+
+                            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 bg-indigo-600 rounded-full flex items-center justify-center text-white text-xs font-bold z-0 shadow-inner">척수<br>후각</div>
+
+                            <div class="absolute bottom-10 left-4 flex flex-col items-center group cursor-pointer">
+                                <div class="w-14 h-14 bg-amber-50 border-2 border-amber-400 rounded-full flex items-center justify-center text-xl z-10 shadow group-hover:bg-amber-100 transition-colors">🚽</div>
+                                <span class="mt-2 text-sm font-bold text-amber-800 bg-white px-2 py-1 rounded shadow-sm">방광 (IC/BPS)</span>
+                            </div>
+
+                            <div class="absolute bottom-10 right-4 flex flex-col items-center group cursor-pointer">
+                                <div class="w-14 h-14 bg-emerald-50 border-2 border-emerald-400 rounded-full flex items-center justify-center text-xl z-10 shadow group-hover:bg-emerald-100 transition-colors">💩</div>
+                                <span class="mt-2 text-sm font-bold text-emerald-800 bg-white px-2 py-1 rounded shadow-sm">대장 (IBS)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="p-5 border-l-4 border-indigo-500 bg-stone-50 rounded-r-xl">
+                            <h4 class="text-lg font-bold text-stone-900 mb-2">교차 감작 (Cross-Sensitization)</h4>
+                            <p class="text-stone-600 text-sm leading-relaxed">
+                                골반 장기(자궁, 방광, 장)의 구심성 신경은 척수의 같은 부위(Convergence)로 들어갑니다. 자궁내막증에 의한 지속적 통증 신호가 척수를 과흥분시키면, 뇌는 이 신호를 인접한 방광이나 대장에서 오는 통증으로 오인하게 됩니다. 결과적으로 환자는 <strong>간질성 방광염(IC)이나 과민성 대장 증후군(IBS)</strong> 증상을 동반하게 됩니다.
+                            </p>
+                        </div>
+                        <div class="p-5 border-l-4 border-rose-500 bg-stone-50 rounded-r-xl">
+                            <h4 class="text-lg font-bold text-stone-900 mb-2">치료적 시사점 (Treatment Gap)</h4>
+                            <p class="text-stone-600 text-sm leading-relaxed">
+                                눈에 보이는 병변을 완벽히 수술로 제거하더라도, 이미 <strong>'중추 감작'이 발생하여 뇌와 척수 신경망이 변형된 경우</strong> 통증은 지속될 수 있습니다. 따라서 병변 절제와 호르몬 억제 외에도 항우울제, 항경련제 등 중추 신경계에 작용하는 <strong>신경조절 약물치료 및 다학제적 통증 관리</strong>가 필수적입니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.nav-btn').forEach(b => {
+                    b.classList.remove('active', 'border-rose-600', 'text-rose-600');
+                    b.classList.add('text-stone-500');
+                });
+                btn.classList.add('active');
+                btn.classList.remove('text-stone-500');
+
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(btn.dataset.target).classList.add('active');
+            });
+        });
+
+        const mechanisms = {
+            1: {
+                icon: "🩸",
+                title: "염증성 미세환경 (Inflammatory Microenvironment)",
+                colorClass: "rose",
+                desc: [
+                    "역류된 월경혈 및 이소성 내막 조직 주변으로 대식세포(Macrophage)와 비만세포(Mast cell) 등 면역 세포가 대거 모집됩니다.",
+                    "이들은 지속적으로 <strong>TNF-α, IL-1β, IL-6, 프로스타글란딘(PGE2)</strong>과 같은 염증성 사이토카인을 과다 분비합니다.",
+                    "이렇게 형성된 '염증성 수프(Inflammatory soup)'는 조직 손상을 유발할 뿐만 아니라, 주변에 존재하는 통각수용체(Nociceptor)를 직접적으로 활성화시켜 1차적인 통증 신호를 발생시킵니다."
+                ]
+            },
+            2: {
+                icon: "🌱",
+                title: "신경혈관신생 (Neuroangiogenesis)",
+                colorClass: "indigo",
+                desc: [
+                    "자궁내막증 병변은 생존과 확장을 위해 스스로 <strong>신경성장인자(NGF, BDNF)와 혈관내피성장인자(VEGF)</strong>를 다량 분비합니다.",
+                    "이 인자들의 유도로 인해 새로운 모세혈관이 생성될 때, <strong>교감신경과 감각신경(C-fiber, Aδ-fiber) 말단이 병변 내부로 함께 침투</strong>해 들어갑니다.",
+                    "결과적으로 이소성 조직 자체가 촘촘한 '통증 수신 안테나'를 갖추게 되어 외부 자극에 극도로 민감해지는 해부학적 토대가 마련됩니다."
+                ]
+            },
+            3: {
+                icon: "⚡",
+                title: "말초 감작 (Peripheral Sensitization)",
+                colorClass: "amber",
+                desc: [
+                    "새롭게 자라난 신경 말단이 염증성 물질과 신경성장인자에 만성적으로 노출되면, 신경 세포막의 이온 채널(예: TRPV1) 발현이 비정상적으로 증가합니다.",
+                    "이는 <strong>감각 신경의 흥분 역치를 현저히 낮추어</strong>, 평소라면 통증으로 느끼지 않을 약한 자극에도 활동 전위를 발생시킵니다.",
+                    "따라서 장 연동 운동이나 가벼운 압박 등 정상적인 생리적 기계적 자극에도 환자는 극심한 찌르는 듯한 통증을 겪게 됩니다."
+                ]
+            },
+            4: {
+                icon: "🧠",
+                title: "중추 감작 (Central Sensitization)",
+                colorClass: "purple",
+                desc: [
+                    "말초에서 증폭된 강력한 통증 신호가 척수 후각(Dorsal horn)을 거쳐 뇌로 끊임없이 전달되면, <strong>중추신경계 자체의 통증 처리 회로망에 영구적인 가소성 변화</strong>가 일어납니다.",
+                    "척수 신경 뉴런의 수용영역이 넓어지고 반응성이 과도하게 증가하며, 뇌의 통증 억제 기전은 약화됩니다.",
+                    "이 단계에 이르면 국소 병변을 수술로 완전히 제거하더라도, 이미 스스로 흥분 상태에 빠진 중추신경계로 인해 <strong>'원인 없는' 만성 골반통</strong>이 지속되는 난치성 상태가 됩니다."
+                ]
+            }
+        };
+
+        const mechButtons = document.querySelectorAll('.mech-btn');
+        const mechTitle = document.getElementById('mech-title');
+        const mechDesc = document.getElementById('mech-desc');
+        const mechBgDeco = document.getElementById('mech-bg-deco');
+
+        mechButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                mechButtons.forEach(b => {
+                    b.classList.remove('active', 'bg-rose-50', 'bg-indigo-50', 'bg-amber-50', 'bg-purple-50');
+                    b.style.borderLeftColor = 'transparent';
+                    b.style.backgroundColor = 'white';
+                });
+                
+                const id = btn.dataset.mech;
+                const data = mechanisms[id];
+                
+                btn.classList.add('active');
+                
+                let borderColor = '#e11d48'; 
+                let bgColor = '#ffe4e6';
+                if(id == 2) { borderColor = '#4f46e5'; bgColor = '#e0e7ff'; }
+                if(id == 3) { borderColor = '#d97706'; bgColor = '#fef3c7'; }
+                if(id == 4) { borderColor = '#9333ea'; bgColor = '#f3e8ff'; }
+
+                btn.style.borderLeftColor = borderColor;
+                btn.style.backgroundColor = bgColor;
+
+                mechBgDeco.className = `absolute top-0 right-0 w-32 h-32 rounded-bl-full opacity-50 z-0 transition-colors duration-500 bg-${data.colorClass}-100`;
+
+                mechTitle.innerHTML = `<span class="text-3xl">${data.icon}</span> <span class="text-${data.colorClass}-700">${data.title}</span>`;
+                
+                mechDesc.innerHTML = data.desc.map(p => `<p>${p}</p>`).join('');
+                
+                mechDesc.animate([
+                    { opacity: 0, transform: 'translateX(-10px)' },
+                    { opacity: 1, transform: 'translateX(0)' }
+                ], { duration: 300, easing: 'ease-out' });
+            });
+        });
+
+        let myChart;
+        
+        function initChart() {
+            const ctx = document.getElementById('sensitizationChart').getContext('2d');
+            
+            const labels = ['0', '1개월', '2개월', '3개월', '4개월', '5개월', '6개월(만성)'];
+            
+            const normalPain = [0, 6, 0, 5, 0, 6, 0]; 
+            const endoPain = [2, 7, 3, 8, 4, 9, 6];   
+            const normalThreshold = [8, 8, 8, 8, 8, 8, 8]; 
+            const sensitizedThreshold = [7.5, 7, 6.5, 5, 4, 3.5, 3]; 
+
+            myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: '정상 생리적 통증 (에피소드성)',
+                            data: normalPain,
+                            borderColor: '#9ca3af',
+                            backgroundColor: 'rgba(156, 163, 175, 0.2)',
+                            tension: 0.4,
+                            fill: true,
+                            borderWidth: 2
+                        },
+                        {
+                            label: '만성 감작성 통증 (자궁내막증)',
+                            data: endoPain,
+                            borderColor: '#e11d48',
+                            backgroundColor: 'rgba(225, 29, 72, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            borderWidth: 3
+                        },
+                        {
+                            label: '감작된 통증 역치 (Threshold)',
+                            data: sensitizedThreshold,
+                            borderColor: '#4f46e5',
+                            borderDash: [5, 5],
+                            tension: 0.4,
+                            fill: false,
+                            borderWidth: 2,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                                font: { family: 'Pretendard' }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(28, 25, 23, 0.9)',
+                            titleFont: { family: 'Pretendard', size: 14 },
+                            bodyFont: { family: 'Pretendard', size: 13 },
+                            padding: 12
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 10,
+                            title: { display: true, text: '통증 강도 (VAS Score)', font: { family: 'Pretendard' } },
+                            grid: { borderDash: [4, 4], color: '#f5f5f4' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        document.getElementById('toggle-normal').addEventListener('click', function() {
+            const meta = myChart.getDatasetMeta(0);
+            meta.hidden = meta.hidden === null ? !myChart.data.datasets[0].hidden : null;
+            this.classList.toggle('bg-stone-300');
+            myChart.update();
+        });
+
+        document.getElementById('toggle-endo').addEventListener('click', function() {
+            const meta1 = myChart.getDatasetMeta(1);
+            const meta2 = myChart.getDatasetMeta(2);
+            meta1.hidden = meta1.hidden === null ? !myChart.data.datasets[1].hidden : null;
+            meta2.hidden = meta2.hidden === null ? !myChart.data.datasets[2].hidden : null;
+            this.classList.toggle('opacity-50');
+            myChart.update();
+        });
+
+        let chartInitialized = false;
+        document.querySelector('[data-target="sec-sensitization"]').addEventListener('click', () => {
+            if(!chartInitialized) {
+                setTimeout(() => {
+                    initChart();
+                    chartInitialized = true;
+                }, 100);
+            }
+        });
+
+    </script>
+</body>
+</html>
